@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسابقة الثانوي 1.2.3 ثانوي - الجزائر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --secondary: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --danger: #dc2626;
+            --whatsapp: #16a34a;
+            --messenger: #0284c7;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
+        .container { max-width: 900px; margin: 20px auto; padding: 15px; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; padding: 20px; border-radius: 15px; text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative;
+        }
+        header h1 { margin: 0; font-size: 1.8rem; font-weight: 900; }
+        .admin-btn-top {
+            position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.2);
+            border: 1px solid white; color: white; padding: 5px 12px; border-radius: 8px;
+            cursor: pointer; font-size: 0.85rem;
+        }
+
+        .card {
+            background: var(--card); border-radius: 15px; padding: 20px; margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
+        }
+        .section-title {
+            color: var(--primary-dark); border-bottom: 2px solid var(--secondary);
+            padding-bottom: 8px; margin-top: 0; font-size: 1.3rem;
+        }
+
+        .prizes-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 15px;
+        }
+        .prize-box {
+            background: #fef3c7; border: 2px solid #f59e0b; border-radius: 12px; padding: 15px; text-align: center;
+        }
+        .prize-amount { font-size: 1.3rem; font-weight: 900; color: #b45309; }
+        .prize-cond { font-size: 0.9rem; font-weight: 700; color: #78350f; margin-top: 5px; }
+
+        .stats-bar {
+            display: flex; justify-content: space-around; align-items: center;
+            background: #ecfdf5; border: 2px dashed var(--primary); padding: 15px; border-radius: 12px;
+            margin-top: 15px; flex-wrap: wrap; gap: 15px;
+        }
+        .counter-num { font-size: 2.2rem; font-weight: 900; color: var(--primary); display: block; text-align: center; }
+        .receipt-box { text-align: center; background: white; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; max-width: 280px; }
+        .receipt-box img { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 8px; display: block; margin-inline: auto; }
+
+        input, select {
+            width: 100%; padding: 12px; margin: 8px 0 15px; border: 1px solid #cbd5e1;
+            border-radius: 10px; font-size: 1rem;
+        }
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 12px 25px;
+            border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+            width: 100%; transition: 0.2s; margin-top: 5px; text-decoration: none; display: inline-block; text-align: center;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--secondary); color: #1e293b; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-whatsapp { background: var(--whatsapp); color: white; width: auto; padding: 10px 18px; }
+        .btn-messenger { background: var(--messenger); color: white; width: auto; padding: 10px 18px; }
+
+        .contact-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        #adOverlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95);
+            z-index: 9999; color: white; flex-direction: column; justify-content: center;
+            align-items: center; text-align: center; padding: 20px;
+        }
+        .ad-frame {
+            background: #1e293b; border: 2px solid var(--secondary); border-radius: 15px;
+            padding: 30px; max-width: 500px; width: 100%;
+        }
+        .timer-circle { font-size: 2.5rem; font-weight: 900; color: var(--secondary); margin: 15px 0; }
+
+        .quiz-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 15px; background: #f1f5f9; padding: 10px; border-radius: 8px; flex-wrap: wrap; gap: 8px; }
+        .option-btn {
+            display: block; width: 100%; text-align: right; padding: 12px 15px; margin: 8px 0;
+            background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 10px; cursor: pointer;
+            font-size: 1rem; font-weight: 600;
+        }
+        .option-btn:hover { border-color: var(--primary); background: #f0fdfa; }
+
+        .nav-tabs { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
+        .nav-tabs button { flex: 1; min-width: 140px; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; background: #e2e8f0; }
+        .nav-tabs button.active-tab { background: var(--primary); color: white; }
+
+        .badge-safe { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; font-size: 0.9rem; }
+        th { background: #f1f5f9; }
+        .admin-user-row {
+            border-bottom: 1px solid #cbd5e1; padding: 10px 0;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+        .admin-user-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <button class="admin-btn-top" onclick="openAdminLogin()">⚙️ زر الأدمن</button>
+        <h1>🎓 مسابقة الثانوي 1.2.3 ثانوي 🇩🇿</h1>
+        <p style="margin: 5px 0 0;">اختبر معلوماتك في منهاج التعليم بالمراسلة واربح جوائز أسبوعية!</p>
+    </header>
+
+    <div class="nav-tabs">
+        <button id="tab1" class="active-tab" onclick="showPage('page1')">1. الرئيسية والجوائز</button>
+        <button id="tab2" onclick="goToPage2()">2. التسجيل والدخول</button>
+        <button id="tab3" onclick="checkAndStartQuiz()">3. المسابقة اليومية</button>
+        <button id="tab4" onclick="showPage('page4')">4. نصف النهائي والنهائي</button>
+    </div>
+
+    <!-- ==================== الصفحة الأولى ==================== -->
+    <div id="page1" class="page active">
+        <div class="card">
+            <h2 class="section-title">🏆 جوائز كل يوم جمعة (حسب عدد المشاركين)</h2>
+            <div class="prizes-grid">
+                <div class="prize-box">
+                    <div class="prize-amount">100 ألف سنتيم</div>
+                    <div class="prize-cond">لـ 100 مشارك كل جمعة</div>
+                </div>
+                <div class="prize-box">
+                    <div class="prize-amount">300 ألف سنتيم</div>
+                    <div class="prize-cond">لـ 500 مشارك كل جمعة</div>
+                </div>
+                <div class="prize-box">
+                    <div class="prize-amount">500 ألف سنتيم</div>
+                    <div class="prize-cond">لـ 5,000 مشارك كل جمعة</div>
+                </div>
+                <div class="prize-box">
+                    <div class="prize-amount">1 مليون سنتيم</div>
+                    <div class="prize-cond">لـ 10,000 مشارك كل جمعة</div>
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <div>
+                    <span style="font-weight: bold; color: #334155;">عدد المشاركين الحقيقيين:</span>
+                    <span class="counter-num" id="participantsCount">0</span>
+                    <span style="font-size: 0.85rem; color: #64748b;">مرتبط بقاعدة البيانات مباشرة</span>
+                </div>
+                <div class="receipt-box">
+                    <strong style="color: var(--primary);">آخر فائز عبر بريدي موب 💳</strong>
+                    <p id="winnerDisplayName" style="margin: 5px 0; font-weight: bold;">في انتظار فائز الجمعة القادمة</p>
+                    <img id="winnerReceiptImg" src="https://via.placeholder.com/250x130?text=صورة+وصل+بريدي+موب" alt="وصل الدفع">
+                </div>
+            </div>
+
+            <div class="contact-row">
+                <a id="homeWhatsappLink" href="https://wa.me/213656687013" target="_blank" class="btn btn-whatsapp">💬 تواصل مع الأدمن واتساب</a>
+                <a id="homeMessengerLink" href="https://m.me/Khaled.kerrai" target="_blank" class="btn btn-messenger">📩 تواصل مع الأدمن ماسنجر</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">👥 قائمة المشاركين ونقاطهم الحالية</h2>
+            <p style="font-size: 0.9rem; color: #475569;">تعرّف على المشاركين المسجلين في المسابقة، ولاياتهم، وعدد نقاطهم الحالية:</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الترتيب</th>
+                            <th>الاسم المستعار</th>
+                            <th>الولاية</th>
+                            <th>الشعبة</th>
+                            <th>النقاط</th>
+                        </tr>
+                    </thead>
+                    <tbody id="homeParticipantsBody">
+                        <tr><td colspan="5">لا يوجد مشاركون بعد</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">📜 الشروط والتعليمات</h2>
+            <ul>
+                <li>يجب اللعب كل يوم لجمع <strong>1000 نقطة</strong> في الأسبوع والتأهل لجائزة الجمعة.</li>
+                <li>اللعب <strong>مرة واحدة فقط في اليوم</strong> ولمدة <strong>20 دقيقة كحد أقصى</strong>، وجمع <strong>150 نقطة كحد أقصى</strong> يومياً.</li>
+                <li>مشاهدة الإعلانات (30 ثانية) إجبارية. <span class="badge-safe">إعلانات عائلية محترمة 100%</span></li>
+                <li>الأسئلة من منهاج المراسلة الجزائري لكل الشعب (15 سؤالاً، 10 ثوانٍ لكل سؤال).</li>
+                <li>يمنع التسجيل بأكثر من حساب من نفس الجهاز، ويُحظر أي سب أو شتم.</li>
+            </ul>
+            <button class="btn" onclick="startFlowFromHome()">ابدأ الآن (أوكي - مشاهدة الإعلان والتسجيل) 🚀</button>
+        </div>
+    </div>
+
+    <!-- ==================== الصفحة الثانية: التسجيل والدخول ==================== -->
+    <div id="page2" class="page">
+        <div class="card" id="registerSection">
+            <h2 class="section-title">📝 تسجيل مشترك جديد (مرة واحدة فقط)</h2>
+            <p style="font-size: 0.9rem; color: #475569;">بعد التسجيل لأول مرة، يُحفظ حسابك ورقمك السري، وفي الأيام القادمة تدخل بالرقم السري فقط بدون إعادة التسجيل.</p>
+            <label>الاسم المستعار:</label>
+            <input type="text" id="regName" placeholder="مثال: نور_الهدى_الجزائر">
+
+            <label>المستوى والشعبة:</label>
+            <select id="regStream">
+                <option value="1AS_TRONC_COMMUN">أولى ثانوي - جذع مشترك علوم / آداب</option>
+                <option value="2AS_SCIENCES">ثانية ثانوي - علوم تجريبية / رياضيات / تقني رياضي</option>
+                <option value="2AS_LITTERATURE">ثانية ثانوي - آداب وفلسفة / لغات / تسيير</option>
+                <option value="3AS_SCIENCES">ثالثة ثانوي - علوم تجريبية / رياضيات / تقني رياضي</option>
+                <option value="3AS_PHILO_LANGUES">ثالثة ثانوي - آداب وفلسفة / لغات أجنبية / تسيير</option>
+            </select>
+
+            <label>اختر ولايتك (58 ولاية جزائرية):</label>
+            <select id="regWilaya"></select>
+
+            <button class="btn" onclick="registerUser()">تأكيد التسجيل واستلام الرقم السري ✅</button>
+        </div>
+
+        <div class="card" id="alreadyRegisteredBox" style="display:none; background: #f0fdfa;">
+            <h2 class="section-title">🔐 دخول المشترك المسجل (الرقم السري فقط)</h2>
+            <p style="color:#0f766e; font-weight:700;">حسابك محفوظ مسبقاً — لا حاجة لإعادة التسجيل بالاسم أو الشعبة أو الولاية.</p>
+            <p><strong>الاسم المستعار:</strong> <span id="savedName"></span></p>
+            <p><strong>الشعبة:</strong> <span id="savedStream"></span></p>
+            <p><strong>الولاية:</strong> <span id="savedWilaya"></span></p>
+            <p><strong>رقمك السري:</strong> <span id="savedSecretCode" style="background:#fef08a; padding:4px 10px; border-radius:6px; font-weight:900;"></span></p>
+            <p><strong>مجموع نقاطك الأسبوعية المحفوظة:</strong> <span id="savedPoints" style="color:var(--primary); font-weight:900;">0</span> نقطة</p>
+            <label>أدخل رقمك السري فقط لتسجيل الدخول واللعب:</label>
+            <input type="text" id="loginSecretInput" placeholder="مثال: DZ-123456">
+            <button class="btn" onclick="loginAndPlay()">دخول بالرقم السري إلى الأسئلة 🎮</button>
+        </div>
+    </div>
+
+    <!-- ==================== الصفحة الثالثة: الأسئلة ==================== -->
+    <div id="page3" class="page">
+        <div class="card">
+            <div class="quiz-header">
+                <span>السؤال: <span id="qNumber">1</span> / <span id="qTotal">15</span></span>
+                <span style="color: var(--danger);">⏳ الوقت: <span id="qTimer">10</span> ث</span>
+                <span style="color: var(--primary);">نقاط اليوم: <span id="todayPoints">0</span> / 150</span>
+            </div>
+            <h3 id="questionText">جاري تحميل السؤال...</h3>
+            <div id="optionsContainer"></div>
+        </div>
+    </div>
+
+    <div id="pageResult" class="page">
+        <div class="card" style="text-align: center;">
+            <h2 class="section-title">🎉 انتهت الـ 15 سؤالاً الأساسية</h2>
+            <p>هل تحب مشاهدة إعلان (30 ثانية) لإضافة <strong>5 أسئلة إضافية</strong>؟</p>
+            <button id="btnAdd5Questions" class="btn btn-secondary" onclick="unlockBonusQuestions()">نعم، شاهد الإعلان وزد 5 أسئلة ➕</button>
+            <button class="btn" onclick="finishDailyQuizWithAd()">لا، احسب نقاطي واعرض ترتيبي 📊</button>
+        </div>
+    </div>
+
+    <div id="pageFinalRank" class="page">
+        <div class="card" style="text-align: center;">
+            <h2 class="section-title">📊 نتيجتك وترتيبك</h2>
+            <p style="font-size: 1.2rem;">نقاط اليوم: <strong id="resTodayPts" style="color:var(--primary);">0</strong> / 150</p>
+            <p style="font-size: 1.2rem;">مجموع نقاطك الأسبوعي: <strong id="resTotalPts" style="color:#b45309;">0</strong> / 1000</p>
+            <p style="font-size: 1.2rem;">ترتيبك العام: <strong id="resRank">#1</strong></p>
+            <button class="btn" onclick="showPage('page1')">العودة للصفحة الرئيسية</button>
+        </div>
+    </div>
+
+    <!-- ==================== الصفحة الرابعة: نصف النهائي والنهائي ==================== -->
+    <div id="page4" class="page">
+        <div class="card">
+            <h2 class="section-title">👑 نصف النهائي والنهائي (ليلة الجمعة)</h2>
+            <p>يتم اختيار صاحب أعلى عدد من النقاط ليلة الجمعة. عند تعادل متسابقين، تُفتح جولة <strong>كسر التعادل (10 أسئلة صعبة جداً)</strong>.</p>
+
+            <div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 20px; border-radius: 12px; text-align: center; margin: 15px 0;">
+                <h3>🏆 فائز / متصدر المسابقة:</h3>
+                <p id="topPlayerInfo" style="font-size: 1.15rem; font-weight: bold;">يتم التحديث تلقائياً من قاعدة البيانات...</p>
+                <p style="color: var(--primary-dark); font-weight: bold;">
+                    إذا كنت الفائز، تواصل مع الأدمن عبر واتساب أو ماسنجر وأرسل رقم حسابك البريدي (CCP) لاستلام الجائزة.
+                </p>
+                <div class="contact-row">
+                    <a id="finalWhatsappLink" href="https://wa.me/213656687013" target="_blank" class="btn btn-whatsapp">💬 تواصل واتساب</a>
+                    <a id="finalMessengerLink" href="https://m.me/Khaled.kerrai" target="_blank" class="btn btn-messenger">📩 تواصل ماسنجر</a>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="startTieBreaker()">🔥 نهائي كسر التعادل (10 أسئلة صعبة جداً)</button>
+
+            <h3 style="margin-top: 25px;">📋 جدول ترتيب المتسابقين</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المركز</th>
+                            <th>الاسم</th>
+                            <th>الشعبة</th>
+                            <th>الولاية</th>
+                            <th>النقاط</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== لوحة تحكم الأدمن ==================== -->
+    <div id="pageAdmin" class="page">
+        <div class="card" style="border: 2px solid var(--danger);">
+            <h2 class="section-title" style="color: var(--danger);">🛠️ لوحة تحكم الأدمن</h2>
+
+            <h4>1. تحديث الفائز وصورة وصل بريدي موب (الصفحة الأولى)</h4>
+            <input type="text" id="adminWinnerNameInput" placeholder="اسم الفائز وولايته وقيمة الجائزة">
+            <input type="file" id="adminReceiptFile" accept="image/*" onchange="previewReceipt(event)">
+            <button class="btn" onclick="saveAdminWinner()">نشر الفائز وصورة الوصل ✅</button>
+
+            <hr>
+            <h4>2. تحديد فائز ليلة الجمعة (الاسم + الولاية + الرقم السري)</h4>
+            <input type="text" id="adminFridayWinnerText" placeholder="مثال: أمين | 19-سطيف | الرمز: DZ-123456">
+            <button class="btn btn-secondary" onclick="setFridayWinner()">اعتماد فائز الجمعة 👑</button>
+
+            <hr>
+            <h4>3. تصفير الأسبوع نهاية الجمعة (بدء أسبوع جديد بدون ضياع حسابات المشاركين)</h4>
+            <p style="font-size: 0.9rem; color: #475569;">يُرجّع نقاط جميع المشاركين إلى <strong>0</strong> ويفتح اللعب لليوم الجديد، مع بقاء حسابات وأرقام المشاركين السرية محفوظة.</p>
+            <button class="btn btn-danger" onclick="resetWeeklyScores()">🔄 تصفير نقاط الأسبوع وبدء أسبوع جديد</button>
+
+            <hr>
+            <h4>4. تبديل كلمة سر الأدمن</h4>
+            <input type="password" id="newAdminPassInput" placeholder="أدخل كلمة السر الجديدة للأدمن (4 أحرف على الأقل)">
+            <button class="btn" onclick="changeAdminPassword()">🔑 تبديل كلمة سر الأدمن</button>
+
+            <hr>
+            <h4>5. إدارة المشتركين: حظر أو حذف المسيئين</h4>
+            <div id="adminUsersList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- شاشة الإعلان الإجباري (30 ثانية) -->
+<div id="adOverlay">
+    <div class="ad-frame">
+        <span class="badge-safe">🛡️ إعلان عائلي آمن ومحترم</span>
+        <h2 style="margin-top: 15px;">إعلان داعم للمسابقة</h2>
+        <p style="color: #cbd5e1;">يرجى الانتظار حتى انتهاء الـ 30 ثانية...</p>
+        <div class="timer-circle" id="adCountdown">30</div>
+        <p style="font-size: 0.9rem; color: #94a3b8;">[مكان إعلان AdSense العائلي المفلتر]</p>
+    </div>
+</div>
+
+<!-- مكتبة Firebase الرسمية -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+    // ==================== إعدادات Firebase الخاصة بمشروعك ====================
+    const firebaseConfig = {
+        apiKey: "AIzaSyB1ka3VZrs1Q9fB5qSt1Zza5FCYFouJN7M",
+        authDomain: "mosabaka1as2as3asthanawoi.firebaseapp.com",
+        databaseURL: "https://mosabaka1as2as3asthanawoi-default-rtdb.firebaseio.com",
+        projectId: "mosabaka1as2as3asthanawoi",
+        storageBucket: "mosabaka1as2as3asthanawoi.firebasestorage.app",
+        messagingSenderId: "650822538114",
+        appId: "1:650822538114:web:e8976d41184cfa08947596",
+        measurementId: "G-Z3RC3NDMH0"
+    };
+
+    // معلومات التواصل الخاصة بك
+    const ADMIN_WHATSAPP_NUMBER = "213656687013";
+    const ADMIN_MESSENGER_USER = "Khaled.kerrai";
+    const DEFAULT_ADMIN_PASS = "admin2026";
+    let currentAdminPass = DEFAULT_ADMIN_PASS;
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ==================== الولايات الـ 58 ====================
+    const wilayas = [
+        "01 - أدرار", "02 - الشلف", "03 - الأغواط", "04 - أم البواقي", "05 - باتنة", "06 - بجاية",
+        "07 - بسكرة", "08 - بشار", "09 - البليدة", "10 - البويرة", "11 - تمنراست", "12 - تبسة",
+        "13 - تلمسان", "14 - تيارت", "15 - تيزي وزو", "16 - الجزائر", "17 - الجلفة", "18 - جيجل",
+        "19 - سطيف", "20 - سعيدة", "21 - سكيكدة", "22 - سيدي بلعباس", "23 - عنابة", "24 - قالمة",
+        "25 - قسنطينة", "26 - المدية", "27 - مستغانم", "28 - المسيلة", "29 - معسكر", "30 - ورقلة",
+        "31 - وهران", "32 - البيض", "33 - إليزي", "34 - برج بوعريريج", "35 - بومرداس", "36 - الطارف",
+        "37 - تندوف", "38 - تيسمسيلت", "39 - الوادي", "40 - خنشلة", "41 - سوق أهراس", "42 - تيبازة",
+        "43 - ميلة", "44 - عين الدفلى", "45 - النعامة", "46 - عين تموشنت", "47 - غرداية", "48 - غليزان",
+        "49 - تيميمون", "50 - برج باجي مختار", "51 - أولاد جلال", "52 - بني عباس", "53 - عين صالح",
+        "54 - عين قزام", "55 - تقرت", "56 - جانت", "57 - المغير", "58 - المنيعة"
+    ];
+
+    // ==================== بنك الأسئلة لجميع الشعب والمستويات ====================
+    const questionBankByStream = {
+        "1AS_TRONC_COMMUN": [
+            { q: "1AS: ما هي وحدة قياس القوة في النظام الدولي؟", options: ["الجول", "النيوتن", "الباسكال", "الواط"], ans: 1 },
+            { q: "1AS: متى تأسس حزب نجم شمال إفريقيا؟", options: ["1926", "1936", "1946", "1954"], ans: 0 },
+            { q: "1AS: ما هو عدد إلكترونات ذرة الكربون (Z=6) في حالتها العادية؟", options: ["4", "6", "8", "12"], ans: 1 },
+            { q: "1AS: في البلاغة، 'العلم نور' مثال على:", options: ["تشبيه بليغ", "كناية", "استعارة مكنية", "طباق"], ans: 0 },
+            { q: "1AS: ما هي عاصمة الدولة الزيانية؟", options: ["بجاية", "تلمسان", "الجزائر", "ورقلة"], ans: 1 },
+            { q: "1AS: حل المعادلة 2x + 6 = 0 هو:", options: ["x = 3", "x = -3", "x = 6", "x = -6"], ans: 1 },
+            { q: "1AS: أي من التالية من غازات الغلاف الجوي الأكثر وفرة؟", options: ["الأكسجين", "الآزوت (النيتروجين)", "الأرجون", "ثنائي أكسيد الكربون"], ans: 1 },
+            { q: "1AS: ما نوع الخبر في الجملة: 'التلميذُ يراجعُ دروسَهُ'؟", options: ["مفرد", "جملة فعلية", "جملة اسمية", "شبه جملة"], ans: 1 },
+            { q: "1AS: كم تبلغ مساحة الجزائر تقريباً؟", options: ["1.5 مليون كم²", "2.38 مليون كم²", "3.1 مليون كم²", "900 ألف كم²"], ans: 1 },
+            { q: "1AS: ما رمز عنصر الصوديوم؟", options: ["S", "So", "Na", "K"], ans: 2 },
+            { q: "1AS: في الجغرافيا، يسمى خط الطول 0° بـ:", options: ["الاستواء", "غرينتش", "السرطان", "الجدي"], ans: 1 },
+            { q: "1AS: حاصل (x + 2)(x - 2) يساوي:", options: ["x² + 4", "x² - 4", "x² - 2x", "2x - 4"], ans: 1 },
+            { q: "1AS: من رواد الإصلاح الديني في الجزائر؟", options: ["عبد الحميد بن باديس", "أحمد توفيق المدني", "مفدي زكريا", "محمد ديب"], ans: 0 },
+            { q: "1AS: ما هو الجهاز المسؤول عن ضخ الدم في الجسم؟", options: ["الرئة", "القلب", "الكبد", "الكليتان"], ans: 1 },
+            { q: "1AS: كلمة 'Quickly' في الإنجليزية تعني:", options: ["ببطء", "بسرعة", "بهدوء", "أحياناً"], ans: 1 }
+        ],
+        "2AS_SCIENCES": [
+            { q: "2AS علوم: أين يتم تركيب البروتين في الخلية حقيقية النواة؟", options: ["الميتوكوندري", "الهيولى / الشبكة الهيولية الفعالة", "جهاز غولجي", "الليزوزوم"], ans: 1 },
+            { q: "2AS رياضيات: مشتقة الدالة f(x) = sin(x) هي:", options: ["-sin(x)", "cos(x)", "-cos(x)", "tan(x)"], ans: 1 },
+            { q: "2AS فيزياء: وحدة قياس الطاقة الحركية هي:", options: ["الواط", "الجول", "الأمبير", "الفولط"], ans: 1 },
+            { q: "2AS كيمياء: الصيغة العامة للألكانات هي:", options: ["CnH2n", "CnH2n+2", "CnH2n-2", "CnH2n+1OH"], ans: 1 },
+            { q: "2AS علوم: ما هي الأحماض الأمينية الداخلة في تركيب البروتينات؟", options: ["10 أحماض", "20 حمضاً أمينياً", "50 حمضاً", "4 أحماض"], ans: 1 },
+            { q: "2AS رياضيات: نهاية (1/x) لما x يؤول إلى +∞ تساوي:", options: ["+∞", "1", "0", "-∞"], ans: 2 },
+            { q: "2AS فيزياء: العمل الميكانيكي لقوة ثابتة عمودية على الانتقال يساوي:", options: ["F.d", "0", "-F.d", "m.g.h"], ans: 1 },
+            { q: "2AS علوم: أي من الجزيئات التالية يحمل المعلومة الوراثية؟", options: ["ATP", "ADN", "الأميلاز", "الغليكوجين"], ans: 1 },
+            { q: "2AS رياضيات: المتتالية الحسابية أساسها r وحدها الأول u0، فإن u1 يساوي:", options: ["u0 × r", "u0 + r", "u0 - r", "u0 / r"], ans: 1 },
+            { q: "2AS كيمياء: كمية المادة n تساوي:", options: ["m / M", "M / m", "m × M", "V × C"], ans: 0 },
+            { q: "2AS فيزياء: يتوازن جسم صلب خاضع لقوتين إذا كانتا:", options: ["متساويتين في الشدة فقط", "لهما نفس الحامل ومتعاكستان ومجموعهما معدوم", "متعامدتين", "في نفس الاتجاه"], ans: 1 },
+            { q: "2AS علوم: الأنزيمات ذات طبيعة:", options: ["دسمة", "سكرية", "بروتينية", "معدنية"], ans: 2 },
+            { q: "2AS رياضيات: cos(π) يساوي:", options: ["1", "0", "-1", "0.5"], ans: 2 },
+            { q: "2AS كيمياء: عدد أفوغادرو يساوي تقريباً:", options: ["6.02 × 10²³", "9.81 × 10²³", "3 × 10⁸", "1.6 × 10⁻¹⁹"], ans: 0 },
+            { q: "2AS علوم: تتم الترجمة انطلاقاً من:", options: ["ADN مباشرة", "ARNm", "ATP", "الغليكوز"], ans: 1 }
+        ],
+        "2AS_LITTERATURE": [
+            { q: "2AS آداب: من شعراء عصر الضعف والانحطاط؟", options: ["البوصيري", "المتنبي", "أبو تمام", "البحتري"], ans: 0 },
+            { q: "2AS فلسفة: الإدراك الحسي يرتبط بـ:", options: ["الحواس والوسط الخارجي", "الرياضيات المجردة فقط", "الأحلام", "المنطق الصوري"], ans: 0 },
+            { q: "2AS تاريخ: انعقد مؤتمر الصومام سنة:", options: ["1954", "1956", "1958", "1960"], ans: 1 },
+            { q: "2AS لغة عربية: يُنصب الفعل المضارع بعد:", options: ["لم ولما", "أن ولن وكي وإذن", "لا الناهية", "لام الأمر"], ans: 1 },
+            { q: "2AS فلسفة: الذاكرة تساعد الإنسان على:", options: ["حفظ الماضي واستحضاره", "نسيان كل شيء", "تجاهل الحاضر", "إلغاء التفكير"], ans: 0 },
+            { q: "2AS جغرافيا: يتركز معظم سكان الجزائر في:", options: ["الصحراء الكبرى", "الشريط الساحلي والهضاب العليا", "الجنوب الكبير", "المناطق الجبلية الوعرة فقط"], ans: 1 },
+            { q: "2AS لغة عربية: الطباق هو الجمع بين:", options: ["كلمتين مترادفتين", "لفظ وضده في الكلام", "جملتين متشابهتين في القافية", "تشبيهين"], ans: 1 },
+            { q: "2AS تاريخ: هجومات الشمال القسنطيني قادها:", options: ["زيغود يوسف", "العربي بن مهيدي", "كريم بلقاسم", "مصطفى بن بولعيد"], ans: 0 },
+            { q: "2AS فلسفة: العادة هي:", options: ["سلوك مكتسب يتكرر بسهولة", "غريزة فطرية لا تتغير", "قانون طبيعي", "موهبة نادرة"], ans: 0 },
+            { q: "2AS تسيير: المحاسبة تهدف أساساً إلى:", options: ["تتبع الذمم والعمليات المالية", "تصميم المباني", "زراعة المحاصيل", "إنتاج الطاقة"], ans: 0 },
+            { q: "2AS لغات: الماضي البسيط للفعل 'Go' في الإنجليزية هو:", options: ["Goes", "Went", "Gone", "Going"], ans: 1 },
+            { q: "2AS أدب: الموشحات ظهرت في:", options: ["الأندلس", "العراق", "بلاد الشام", "مصر"], ans: 0 },
+            { q: "2AS تاريخ: تأسست جبهة التحرير الوطني سنة:", options: ["1947", "1954", "1962", "1939"], ans: 1 },
+            { q: "2AS لغة عربية: يُرفع الاسم بعد 'إنّ وأخواتها' ويسمى:", options: ["اسمها", "خبرها", "مفعولاً به", "حالاً"], ans: 1 },
+            { q: "2AS جغرافيا: من أهم الموارد الطاقوية في الجزائر:", options: ["البترول والغاز الطبيعي", "الفحم الحجري فقط", "اليورانيوم فقط", "الذهب فقط"], ans: 0 }
+        ],
+        "3AS_SCIENCES": [
+            { q: "3AS بكالوريا علوم: يتم الاستنساخ في الخلية على مستوى:", options: ["الهيولى", "النواة", "الميتوكوندري", "الشبكة الفعالة"], ans: 1 },
+            { q: "3AS بكالوريا رياضيات: الدالة الأصلية للدالة f(x) = 2x هي:", options: ["x²", "2", "x³", "ln(x)"], ans: 0 },
+            { q: "3AS بكالوريا فيزياء: في ثنائي القطب RC، ثابت الزمن τ يساوي:", options: ["R / C", "R × C", "1 / (R × C)", "R + C"], ans: 1 },
+            { q: "3AS بكالوريا كيمياء: الأسترة تفاعل بين حمض كربوكسيلي و:", options: ["كحول", "ألكان", "ملح", "معدن"], ans: 0 },
+            { q: "3AS بكالوريا علوم: المناعة النوعية الخلطية تتدخل فيها أساساً:", options: ["الخلايا اللمفاوية LB والأجسام المضادة", "الكريات الحمراء", "الصفائح الدموية", "البلعميات فقط"], ans: 0 },
+            { q: "3AS بكالوريا رياضيات: ln(1) يساوي:", options: ["1", "e", "0", "-1"], ans: 2 },
+            { q: "3AS بكالوريا فيزياء: عمر النصف t1/2 هو الزمن اللازم لتفكك:", options: ["كل الأنوية", "نصف الأنوية الابتدائية (N0/2)", "ربع الأنوية", "ثلاثة أرباع الأنوية"], ans: 1 },
+            { q: "3AS بكالوريا علوم: تنتقل السيالة العصبية في المشبك الكيميائي بواسطة:", options: ["المبلغات الكيميائية العصبية", "الأكسجين", "الدم", "الهرمونات فقط"], ans: 0 },
+            { q: "3AS بكالوريا رياضيات: exp(0) يساوي:", options: ["0", "1", "e", "-1"], ans: 1 },
+            { q: "3AS بكالوريا فيزياء: التوتر الأعظمي Umax في التيار المتناوب الجيبي يساوي:", options: ["Ueff × √2", "Ueff / 2", "Ueff + 2", "R × I"], ans: 0 },
+            { q: "3AS بكالوريا علوم: تحتوي الخلية اللمفاوية LTc على مؤشر:", options: ["CD4", "CD8", "CMH I فقط", "IgE"], ans: 1 },
+            { q: "3AS بكالوريا رياضيات: معادلة المماس لمنحنى دالة عند x0 هي:", options: ["y = f'(x0)(x - x0) + f(x0)", "y = f(x0)", "y = f'(x0)", "y = x + f(x0)"], ans: 0 },
+            { q: "3AS بكالوريا كيمياء: المحلول الحمضي يكون فيه pH:", options: ["أكبر من 7", "أصغر من 7", "يساوي 7 دائماً", "أكبر من 14"], ans: 1 },
+            { q: "3AS بكالوريا فيزياء: الاهتزازات القسرية تحدث بتأثير:", options: ["مثير خارجي دوري", "غياب الاحتكاك", "الجاذبية فقط", "المجال المغناطيسي الثابت"], ans: 0 },
+            { q: "3AS بكالوريا علوم: التركيب الضوئي يحدث في:", options: ["الصانعات الخضراء", "الميتوكوندري", "الريبوزوم", "النواة"], ans: 0 }
+        ],
+        "3AS_PHILO_LANGUES": [
+            { q: "3AS بكالوريا فلسفة: في إشكالية الشعور واللاشعور، دافع عن اللاشعور:", options: ["سيغموند فرويد", "آلان", "ديكارت", "كانط"], ans: 0 },
+            { q: "3AS بكالوريا تاريخ: الحرب الباردة كانت بين المعسكر الغربي بقيادة أمريكا والشرقي بقيادة:", options: ["الاتحاد السوفياتي", "ألمانيا", "اليابان", "إيطاليا"], ans: 0 },
+            { q: "3AS بكالوريا أدب: من رواد الشعر الحر (التفعيلي) في الوطن العربي:", options: ["نازك الملائكة", "أمرؤ القيس", "حسان بن ثابت", "جرير"], ans: 0 },
+            { q: "3AS بكالوريا فلسفة: الحقيقة المطلقة عند العقلانيين تدرك بـ:", options: ["العقل والبرهان", "الصدفة", "المصلحة الشخصية فقط", "العاطفة وحدها"], ans: 0 },
+            { q: "3AS بكالوريا جغرافيا: البرازيل من أبرز دول مجموعة:", options: ["بريكس (BRICS)", "الألب", "الإسكندنافية", "البحر الأبيض المتوسط فقط"], ans: 0 },
+            { q: "3AS بكالوريا لغة عربية: الالتفات هو الانتقال من:", options: ["ضمير إلى ضمير آخر", "فعل إلى اسم", "خبر إلى إنشائي", "نثر إلى شعر"], ans: 0 },
+            { q: "3AS بكالوريا تاريخ: تأسست هيئة الأمم المتحدة سنة:", options: ["1919", "1945", "1954", "1962"], ans: 1 },
+            { q: "3AS بكالوريا فلسفة: الحرية عند الوجوديين تعني:", options: ["المسؤولية والاختيار الواعي", "الخضوع التام للقدر بدون إرادة", "الفوضى", "غياب القانون"], ans: 0 },
+            { q: "3AS بكالوريا تسيير: الميزانية الختامية توضح:", options: ["الوضعية المالية للمؤسسة في نهاية الدورة", "جدول الحصص الدراسية", "قائمة الموظفين فقط", "سعر صرف العملات"], ans: 0 },
+            { q: "3AS بكالوريا لغات: الكلمة 'Freedom' تعني:", options: ["الحرية", "العدالة", "العمل", "النجاح"], ans: 0 },
+            { q: "3AS بكالوريا أدب: القضية الفلسطينية حاضرة بقوة في شعر:", options: ["محمود درويش", "المتنبي", "الأعشى", "عنترة بن شداد"], ans: 0 },
+            { q: "3AS بكالوريا تاريخ: مبدأ ترومان ظهر سنة:", options: ["1947", "1939", "1960", "1973"], ans: 0 },
+            { q: "3AS بكالوريا فلسفة: الفرضية العلمية خطوة وسيطة بين:", options: ["الملاحظة والتجربة", "السؤال والنتيجة النهائية", "الخيال والأسطورة", "الفن والأخلاق"], ans: 0 },
+            { q: "3AS بكالوريا جغرافيا: منظمة الأوبك (OPEC) تُعنى بـ:", options: ["الدول المصدرة للنفط", "الفضاء", "السياحة", "الطيران"], ans: 0 },
+            { q: "3AS بكالوريا لغة عربية: البدل المطابق يسمى أيضاً:", options: ["بدل الكل من الكل", "بدل البعض من الكل", "بدل الاشتمال", "مفعولاً مطلقاً"], ans: 0 }
+        ]
+    };
+
+    const bonus5Questions = [
+        { q: "سؤال إضافي 1: ما هو اليوم الوطني للشهيد في الجزائر؟", options: ["18 فيفري", "1 نوفمبر", "5 جويلية", "19 مارس"], ans: 0 },
+        { q: "سؤال إضافي 2: أي كوكب يُعرف بالكوكب الأحمر؟", options: ["الزهرة", "المريخ", "المشتري", "زحل"], ans: 1 },
+        { q: "سؤال إضافي 3: كم عدد سور القرآن الكريم؟", options: ["112", "114", "115", "110"], ans: 1 },
+        { q: "سؤال إضافي 4: ما هو أسرع حيوان بري؟", options: ["الفهد (الشيتا)", "الغزال", "الحصان", "الذئب"], ans: 0 },
+        { q: "سؤال إضافي 5: ما هي عاصمة الجزائر؟", options: ["وهران", "قسنطينة", "الجزائر", "عنابة"], ans: 2 }
+    ];
+
+    const hardTieBreakerQuestions = [
+        { q: "نهائي صعب 1: متى تم توقيع اتفاقيات إيفيان؟", options: ["18 مارس 1962", "1 نوفمبر 1954", "20 أوت 1956", "8 ماي 1945"], ans: 0 },
+        { q: "نهائي صعب 2: ما مشتقة ln(x²) على المجال ]0, +∞[ ؟", options: ["2/x", "1/x", "2x", "1/x²"], ans: 0 },
+        { q: "نهائي صعب 3: ما هي الصيغة الكيميائية لحمض الإيثانويك؟", options: ["CH3COOH", "C2H5OH", "H2SO4", "NaOH"], ans: 0 },
+        { q: "نهائي صعب 4: في أي عام تم إنشاء الديوان الوطني للتعليم والتكوين عن بعد؟", options: ["1969", "1990", "2003", "1978"], ans: 0 },
+        { q: "نهائي صعب 5: ما هو أكبر محيط في العالم؟", options: ["المحيط الهادئ", "المحيط الأطلسي", "المحيط الهندي", "المحيط المتجمد"], ans: 0 },
+        { q: "نهائي صعب 6: ما قيمة cos(π/3)؟", options: ["0.5", "√3/2", "1", "0"], ans: 0 },
+        { q: "نهائي صعب 7: من هو صاحب كتاب 'المقدمة'؟", options: ["ابن خلدون", "ابن سينا", "الفارابي", "الغزالي"], ans: 0 },
+        { q: "نهائي صعب 8: ما هو الرمز الكيميائي للذهب؟", options: ["Au", "Ag", "Fe", "Cu"], ans: 0 },
+        { q: "نهائي صعب 9: كم عدد أضلاع المضلع السداسي المنتظم؟", options: ["6", "5", "8", "7"], ans: 0 },
+        { q: "نهائي صعب 10: ما هو أعمق خندق بحري معروف؟", options: ["خندق ماريانا", "خندق جافا", "خندق بورتوريكو", "خندق تونغا"], ans: 0 }
+    ];
+
+    // ==================== الحالة والتشغيل ====================
+    const bannedWords = ["سب", "شتم", "كلب", "حمار", "تافه"];
+    let currentQuestions = [];
+    let currentQIndex = 0;
+    let qTimerInterval = null;
+    let sessionPoints = 0;
+    let isBonusRound = false;
+    let isTieBreaker = false;
+    let tempReceiptBase64 = "";
+
+    function getCookie(name) {
+        const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+        return match ? decodeURIComponent(match[2]) : null;
+    }
+
+    function setCookie(name, value, days = 365) {
+        const expires = new Date(Date.now() + days * 864e5).toUTCString();
+        document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+    }
+
+    function getOrCreateDeviceId() {
+        let devId = localStorage.getItem("quiz_device_id") || getCookie("quiz_device_id");
+        if (!devId) {
+            devId = "dev_" + Date.now() + "_" + Math.random().toString(36).substring(2, 10);
+        }
+        localStorage.setItem("quiz_device_id", devId);
+        setCookie("quiz_device_id", devId);
+        return devId;
+    }
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    window.onload = function() {
+        document.getElementById("homeWhatsappLink").href = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}`;
+        document.getElementById("finalWhatsappLink").href = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}`;
+        document.getElementById("homeMessengerLink").href = `https://m.me/${ADMIN_MESSENGER_USER}`;
+        document.getElementById("finalMessengerLink").href = `https://m.me/${ADMIN_MESSENGER_USER}`;
+
+        const select = document.getElementById("regWilaya");
+        wilayas.forEach(w => {
+            let opt = document.createElement("option");
+            opt.value = w; opt.textContent = w;
+            select.appendChild(opt);
+        });
+
+        initDataListeners();
+    };
+
+    function initDataListeners() {
+        const devId = getOrCreateDeviceId();
+        let localUser = JSON.parse(localStorage.getItem("registeredUser") || "null");
+
+        if (localUser) {
+            renderLocalUserBox(localUser);
+        }
+
+        db.ref("adminConfig/pass").on("value", (snap) => {
+            if (snap.val()) {
+                currentAdminPass = snap.val();
+            }
+        });
+
+        db.ref("devices/" + devId).once("value", (devSnap) => {
+            const linkedUserId = devSnap.val();
+            if (linkedUserId) {
+                db.ref("users/" + linkedUserId).once("value", (uSnap) => {
+                    const uData = uSnap.val();
+                    if (uData) {
+                        localStorage.setItem("registeredUser", JSON.stringify(uData));
+                        localUser = uData;
+                        renderLocalUserBox(uData);
+                    } else {
+                        localStorage.removeItem("registeredUser");
+                        localUser = null;
+                    }
+                });
+            }
+        });
+
+        db.ref("users").on("value", (snapshot) => {
+            const usersObj = snapshot.val() || {};
+            const usersArr = Object.values(usersObj);
+            document.getElementById("participantsCount").textContent = usersArr.length;
+            renderHomeParticipants(usersArr);
+            renderLeaderboard(usersArr);
+
+            if (localUser) {
+                if (usersObj[localUser.id]) {
+                    localUser = usersObj[localUser.id];
+                    localStorage.setItem("registeredUser", JSON.stringify(localUser));
+                    renderLocalUserBox(localUser);
+                } else {
+                    localStorage.removeItem("registeredUser");
+                    localUser = null;
+                    document.getElementById("alreadyRegisteredBox").style.display = "none";
+                    document.getElementById("registerSection").style.display = "block";
+                }
+            }
+        });
+
+        db.ref("homeWinner").on("value", (snap) => {
+            const data = snap.val();
+            if (data) {
+                if (data.name) document.getElementById("winnerDisplayName").textContent = data.name;
+                if (data.receipt) document.getElementById("winnerReceiptImg").src = data.receipt;
+            }
+        });
+
+        db.ref("fridayWinner").on("value", (snap) => {
+            if (snap.val()) {
+                document.getElementById("topPlayerInfo").textContent = snap.val();
+            }
+        });
+    }
+
+    function renderLocalUserBox(userData) {
+        document.getElementById("registerSection").style.display = "none";
+        document.getElementById("alreadyRegisteredBox").style.display = "block";
+        document.getElementById("savedName").textContent = userData.name;
+        document.getElementById("savedStream").textContent = userData.stream;
+        document.getElementById("savedWilaya").textContent = userData.wilaya;
+        document.getElementById("savedSecretCode").textContent = userData.secretCode;
+        document.getElementById("savedPoints").textContent = userData.points || 0;
+    }
+
+    function renderHomeParticipants(usersArr) {
+        const sorted = [...usersArr].sort((a, b) => (b.points || 0) - (a.points || 0));
+        const tbody = document.getElementById("homeParticipantsBody");
+        tbody.innerHTML = "";
+
+        if (sorted.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='5'>لا يوجد مشاركون بعد</td></tr>";
+            return;
+        }
+
+        sorted.forEach((u, index) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>#${index + 1}</td>
+                <td>${escapeHtml(u.name)} ${u.banned ? "(محظور)" : ""}</td>
+                <td>${escapeHtml(u.wilaya)}</td>
+                <td>${escapeHtml(u.stream)}</td>
+                <td><strong>${u.points || 0}</strong></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderLeaderboard(usersArr) {
+        const sorted = [...usersArr].sort((a, b) => (b.points || 0) - (a.points || 0));
+        const tbody = document.getElementById("leaderboardBody");
+        tbody.innerHTML = "";
+
+        if (sorted.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='5'>لا يوجد متسابقون بعد</td></tr>";
+            return;
+        }
+
+        if (sorted[0]) {
+            document.getElementById("topPlayerInfo").textContent =
+                `المتصدر حالياً: ${sorted[0].name} | ${sorted[0].wilaya} | النقاط: ${sorted[0].points || 0}`;
+        }
+
+        sorted.forEach((u, index) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>#${index + 1}</td>
+                <td>${escapeHtml(u.name)} ${u.banned ? "(محظور)" : ""}</td>
+                <td>${escapeHtml(u.stream)}</td>
+                <td>${escapeHtml(u.wilaya)}</td>
+                <td><strong>${u.points || 0}</strong></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ==================== التنقل والإعلانات ====================
+    function showPage(pageId) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById(pageId).classList.add("active");
+        document.querySelectorAll(".nav-tabs button").forEach(b => b.classList.remove("active-tab"));
+        if (pageId === 'page1') document.getElementById('tab1').classList.add('active-tab');
+        if (pageId === 'page2') document.getElementById('tab2').classList.add('active-tab');
+        if (pageId === 'page3') document.getElementById('tab3').classList.add('active-tab');
+        if (pageId === 'page4') document.getElementById('tab4').classList.add('active-tab');
+    }
+
+    function playMandatoryAd(callback) {
+        const overlay = document.getElementById("adOverlay");
+        const timerEl = document.getElementById("adCountdown");
+        let timeLeft = 30;
+        timerEl.textContent = timeLeft;
+        overlay.style.display = "flex";
+
+        const interval = setInterval(() => {
+            timeLeft--;
+            timerEl.textContent = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(interval);
+                overlay.style.display = "none";
+                if (callback) callback();
+            }
+        }, 1000);
+    }
+
+    function startFlowFromHome() {
+        playMandatoryAd(() => showPage('page2'));
+    }
+
+    function goToPage2() {
+        const localUser = JSON.parse(localStorage.getItem("registeredUser") || "null");
+        if (localUser) {
+            renderLocalUserBox(localUser);
+        }
+        showPage('page2');
+    }
+
+    // ==================== التسجيل والدخول بالرقم السري ====================
+    function containsBadWords(text) {
+        return bannedWords.some(w => text.includes(w));
+    }
+
+    function registerUser() {
+        const devId = getOrCreateDeviceId();
+        const existingLocal = JSON.parse(localStorage.getItem("registeredUser") || "null");
+        if (existingLocal) {
+            alert("⚠️ هذا الجهاز مسجل مسبقاً! ادخل برقمك السري فقط دون إعادة التسجيل.");
+            renderLocalUserBox(existingLocal);
+            return;
+        }
+
+        const name = document.getElementById("regName").value.trim();
+        const stream = document.getElementById("regStream").value;
+        const wilaya = document.getElementById("regWilaya").value;
+
+        if (name.length < 3) {
+            alert("يرجى إدخال اسم مستعار من 3 أحرف على الأقل.");
+            return;
+        }
+        if (containsBadWords(name)) {
+            alert("🚫 الاسم غير مقبول لمخالفته قواعد الاحترام.");
+            return;
+        }
+
+        db.ref("devices/" + devId).once("value", (devSnap) => {
+            if (devSnap.val()) {
+                alert("⚠️ هذا الجهاز مسجل مسبقاً في قاعدة البيانات! سيتم عرض حسابك للدخول بالرقم السري.");
+                db.ref("users/" + devSnap.val()).once("value", (uSnap) => {
+                    if (uSnap.val()) {
+                        localStorage.setItem("registeredUser", JSON.stringify(uSnap.val()));
+                        renderLocalUserBox(uSnap.val());
+                    }
+                });
+                return;
+            }
+
+            db.ref("users").once("value", (allSnap) => {
+                const allUsers = Object.values(allSnap.val() || {});
+                const nameExists = allUsers.some(u => (u.name || "").toLowerCase() === name.toLowerCase());
+                if (nameExists) {
+                    alert("❌ هذا الاسم المستعار محجوز مسبقاً! اختر اسماً آخر.");
+                    return;
+                }
+
+                const id = "user_" + Date.now();
+                const secretCode = "DZ-" + Math.floor(100000 + Math.random() * 900000);
+
+                const userObj = {
+                    id: id,
+                    deviceId: devId,
+                    name: name,
+                    stream: stream,
+                    wilaya: wilaya,
+                    secretCode: secretCode,
+                    points: 0,
+                    lastPlayedDate: "",
+                    banned: false
+                };
+
+                localStorage.setItem("registeredUser", JSON.stringify(userObj));
+                db.ref("users/" + id).set(userObj);
+                db.ref("devices/" + devId).set(id);
+
+                alert(`🎉 تم تسجيلك بنجاح!\nاحفظ رقمك السري جيداً للدخول في الأيام القادمة: ${secretCode}`);
+                renderLocalUserBox(userObj);
+            });
+        });
+    }
+
+    function loginAndPlay() {
+        const user = JSON.parse(localStorage.getItem("registeredUser") || "null");
+        if (!user) {
+            alert("لا يوجد حساب مسجل على هذا الجهاز.");
+            return;
+        }
+        if (user.banned) {
+            alert("🚫 تم حظر هذا الحساب.");
+            return;
+        }
+        const code = document.getElementById("loginSecretInput").value.trim();
+        if (code !== user.secretCode) {
+            alert("❌ الرقم السري غير صحيح!");
+            return;
+        }
+        checkAndStartQuiz();
+    }
+
+    // ==================== الأسئلة ====================
+    function checkAndStartQuiz() {
+        const user = JSON.parse(localStorage.getItem("registeredUser") || "null");
+        if (!user) {
+            alert("سجّل حسابك أولاً في الصفحة الثانية.");
+            showPage('page2');
+            return;
+        }
+        if (user.banned) {
+            alert("🚫 تم حظر هذا الحساب ولا يمكنك اللعب.");
+            return;
+        }
+
+        const today = new Date().toDateString();
+        if (user.lastPlayedDate === today) {
+            alert("⏳ لقد لعبت حصتك اليومية (مرة واحدة يومياً / حد أقصى 150 نقطة). عد غداً وادخل برقمك السري!");
+            return;
+        }
+
+        isTieBreaker = false;
+        isBonusRound = false;
+        sessionPoints = 0;
+        currentQIndex = 0;
+
+        const streamQuestions = questionBankByStream[user.stream] || questionBankByStream["1AS_TRONC_COMMUN"];
+        currentQuestions = streamQuestions.slice(0, 15);
+
+        document.getElementById("qTotal").textContent = "15";
+        document.getElementById("todayPoints").textContent = "0";
+        showPage('page3');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        clearInterval(qTimerInterval);
+        if (!isTieBreaker && !isBonusRound && currentQIndex === 7) {
+            playMandatoryAd(() => renderQuestionUI());
+            return;
+        }
+        renderQuestionUI();
+    }
+
+    function renderQuestionUI() {
+        if (currentQIndex >= currentQuestions.length) {
+            endCurrentStage();
+            return;
+        }
+
+        const qObj = currentQuestions[currentQIndex];
+        document.getElementById("qNumber").textContent = currentQIndex + 1;
+        document.getElementById("questionText").textContent = qObj.q;
+
+        const container = document.getElementById("optionsContainer");
+        container.innerHTML = "";
+
+        qObj.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.textContent = opt;
+            btn.onclick = () => handleAnswer(idx);
+            container.appendChild(btn);
+        });
+
+        let timeLeft = 10;
+        document.getElementById("qTimer").textContent = timeLeft;
+        qTimerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById("qTimer").textContent = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(qTimerInterval);
+                currentQIndex++;
+                loadQuestion();
+            }
+        }, 1000);
+    }
+
+    function handleAnswer(selectedIndex) {
+        clearInterval(qTimerInterval);
+        const qObj = currentQuestions[currentQIndex];
+        if (selectedIndex === qObj.ans) {
+            sessionPoints = Math.min(150, sessionPoints + 10);
+            document.getElementById("todayPoints").textContent = sessionPoints;
+        }
+        currentQIndex++;
+        loadQuestion();
+    }
+
+    function endCurrentStage() {
+        if (isTieBreaker) {
+            alert(`🔥 انتهى نهائي كسر التعادل! نقاطك في النهائي: ${sessionPoints}`);
+            showPage('page4');
+            return;
+        }
+        if (!isBonusRound) {
+            showPage('pageResult');
+        } else {
+            finishDailyQuizWithAd();
+        }
+    }
+
+    function unlockBonusQuestions() {
+        playMandatoryAd(() => {
+            isBonusRound = true;
+            currentQuestions = bonus5Questions;
+            currentQIndex = 0;
+            document.getElementById("qTotal").textContent = "5 (إضافية)";
+            showPage('page3');
+            loadQuestion();
+        });
+    }
+
+    function finishDailyQuizWithAd() {
+        playMandatoryAd(() => {
+            let user = JSON.parse(localStorage.getItem("registeredUser"));
+            if (!user) return;
+            user.points = (user.points || 0) + sessionPoints;
+            user.lastPlayedDate = new Date().toDateString();
+
+            localStorage.setItem("registeredUser", JSON.stringify(user));
+            db.ref("users/" + user.id).update({
+                points: user.points,
+                lastPlayedDate: user.lastPlayedDate
+            });
+
+            document.getElementById("resTodayPts").textContent = sessionPoints;
+            document.getElementById("resTotalPts").textContent = user.points;
+            document.getElementById("resRank").textContent = user.points >= 1000 ? "مؤهل للجمعة ✅" : "في طريقك لـ 1000 نقطة";
+            renderLocalUserBox(user);
+            showPage('pageFinalRank');
+        });
+    }
+
+    function startTieBreaker() {
+        const user = JSON.parse(localStorage.getItem("registeredUser") || "null");
+        if (!user) {
+            alert("يجب أن تكون مسجلاً أولاً!");
+            return;
+        }
+        if (user.banned) {
+            alert("🚫 تم حظر هذا الحساب.");
+            return;
+        }
+        isTieBreaker = true;
+        sessionPoints = 0;
+        currentQIndex = 0;
+        currentQuestions = hardTieBreakerQuestions;
+        document.getElementById("qTotal").textContent = "10 (نهائي صعب)";
+        document.getElementById("todayPoints").textContent = "0";
+        showPage('page3');
+        loadQuestion();
+    }
+
+    // ==================== الأدمن ====================
+    function openAdminLogin() {
+        db.ref("adminConfig/pass").once("value", (snap) => {
+            if (snap.val()) {
+                currentAdminPass = snap.val();
+            }
+            const pass = prompt("🔐 أدخل كلمة سر الأدمن:");
+            if (pass === currentAdminPass) {
+                renderAdminUsers();
+                showPage('pageAdmin');
+            } else if (pass !== null) {
+                alert("❌ كلمة السر غير صحيحة!");
+            }
+        });
+    }
+
+    function changeAdminPassword() {
+        const newPass = document.getElementById("newAdminPassInput").value.trim();
+        if (newPass.length < 4) {
+            alert("⚠️ أدخل كلمة سر جديدة من 4 أحرف أو أرقام على الأقل.");
+            return;
+        }
+        db.ref("adminConfig/pass").set(newPass, (err) => {
+            if (err) {
+                alert("❌ تعذر حفظ كلمة السر الجديدة.");
+                return;
+            }
+            currentAdminPass = newPass;
+            document.getElementById("newAdminPassInput").value = "";
+            alert("✅ تم تبديل كلمة سر الأدمن بنجاح!");
+        });
+    }
+
+    function resetWeeklyScores() {
+        const ok = confirm("⚠️ هل أنت متأكد من تصفير نقاط الأسبوع لجميع المشاركين وفتح اللعب لأسبوع جديد؟ (حسابات المشاركين وأرقامهم السرية ستبقى محفوظة)");
+        if (!ok) return;
+
+        db.ref("users").once("value", (snap) => {
+            const usersObj = snap.val() || {};
+            const updates = {};
+            Object.keys(usersObj).forEach((uid) => {
+                updates[`${uid}/points`] = 0;
+                updates[`${uid}/lastPlayedDate`] = "";
+            });
+
+            db.ref("users").update(updates, (err) => {
+                if (err) {
+                    alert("❌ حدث خطأ أثناء تصفير نقاط الأسبوع.");
+                    return;
+                }
+                const localUser = JSON.parse(localStorage.getItem("registeredUser") || "null");
+                if (localUser) {
+                    localUser.points = 0;
+                    localUser.lastPlayedDate = "";
+                    localStorage.setItem("registeredUser", JSON.stringify(localUser));
+                    renderLocalUserBox(localUser);
+                }
+                renderAdminUsers();
+                alert("✅ تم تصفير نقاط الأسبوع وبدء أسبوع جديد بنجاح!");
+            });
+        });
+    }
+
+    function previewReceipt(event) {
+        const reader = new FileReader();
+        reader.onload = function() { tempReceiptBase64 = reader.result; };
+        if (event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function saveAdminWinner() {
+        const wName = document.getElementById("adminWinnerNameInput").value.trim();
+        const payload = {};
+        if (wName) {
+            document.getElementById("winnerDisplayName").textContent = wName;
+            payload.name = wName;
+        }
+        if (tempReceiptBase64) {
+            document.getElementById("winnerReceiptImg").src = tempReceiptBase64;
+            payload.receipt = tempReceiptBase64;
+        }
+        if (Object.keys(payload).length > 0) {
+            db.ref("homeWinner").update(payload);
+        }
+        alert("✅ تم نشر اسم الفائز وصورة الوصل في الصفحة الأولى!");
+    }
+
+    function setFridayWinner() {
+        const txt = document.getElementById("adminFridayWinnerText").value.trim();
+        if (!txt) return;
+        document.getElementById("topPlayerInfo").textContent = txt;
+        db.ref("fridayWinner").set(txt);
+        alert("👑 تم نشر فائز الجمعة في الصفحة الرابعة!");
+    }
+
+    function renderAdminUsers() {
+        const div = document.getElementById("adminUsersList");
+        db.ref("users").once("value", (snap) => {
+            const usersObj = snap.val() || {};
+            const list = Object.values(usersObj);
+            if (list.length === 0) {
+                div.innerHTML = "<p>لا يوجد مشتركين مسجلين في قاعدة البيانات بعد.</p>";
+                return;
+            }
+            div.innerHTML = list.map(u => `
+                <div class="admin-user-row">
+                    <div>
+                        <strong>${escapeHtml(u.name)}</strong> | ${escapeHtml(u.wilaya)} | الرمز: <code>${escapeHtml(u.secretCode)}</code> | النقاط: <strong>${u.points || 0}</strong> ${u.banned ? '<span style="color:#dc2626;font-weight:bold;">(محظور)</span>' : ''}
+                    </div>
+                    <div class="admin-user-actions">
+                        <button class="btn btn-secondary" style="width:auto; padding:5px 12px;" onclick="toggleBanById('${u.id}', ${!!u.banned})">
+                            ${u.banned ? "فك الحظر ✅" : "حظر 🚫"}
+                        </button>
+                        <button class="btn btn-danger" style="width:auto; padding:5px 12px;" onclick="deleteUserById('${u.id}', '${escapeHtml(u.deviceId || '')}')">
+                            حذف 🗑️
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        });
+    }
+
+    function toggleBanById(userId, currentBanState) {
+        db.ref("users/" + userId).update({ banned: !currentBanState }, () => {
+            renderAdminUsers();
+        });
+    }
+
+    function deleteUserById(userId, devId) {
+        const ok = confirm("⚠️ هل أنت متأكد من حذف هذا المشترك نهائياً من قاعدة البيانات؟");
+        if (!ok) return;
+
+        db.ref("users/" + userId).remove((err) => {
+            if (err) {
+                alert("❌ تعذر حذف المشترك.");
+                return;
+            }
+            if (devId) {
+                db.ref("devices/" + devId).remove();
+            }
+            const localUser = JSON.parse(localStorage.getItem("registeredUser") || "null");
+            if (localUser && localUser.id === userId) {
+                localStorage.removeItem("registeredUser");
+                document.getElementById("alreadyRegisteredBox").style.display = "none";
+                document.getElementById("registerSection").style.display = "block";
+            }
+            renderAdminUsers();
+            alert("🗑️ تم حذف المشترك نهائياً.");
+        });
+    }
+</script>
+
+</body>
+</html>
